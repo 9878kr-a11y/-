@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#08080c">
+<title>BODY PROTOCOL</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+--bg:#08080c;--s1:#0e0e14;--s2:#14141c;--s3:#1a1a24;
+--brd:#1e1e2a;--brd2:#2a2a38;
+--red:#ff3d5a;--cyan:#00e5ff;--green:#00e676;--amber:#ffab00;--purple:#b388ff;
+--text:#e8e8ef;--dim:#666680;--dim2:#44445a;
+--font:'Outfit',sans-serif;--mono:'JetBrains Mono',monospace;
+--safe-b:env(safe-area-inset-bottom,0px);
+}
+html{font-size:15px;height:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100%;min-height:100dvh;overflow-x:hidden;position:relative}
+input,textarea,select,button{font-family:var(--font);outline:none}
+::-webkit-scrollbar{width:0;height:0}
+
+/* Bottom Nav */
+.bnav{position:fixed;bottom:0;left:0;right:0;display:flex;background:rgba(8,8,12,.95);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--brd);padding:6px 0 calc(6px + var(--safe-b));z-index:200}
+.bnav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;cursor:pointer;border:none;background:none;color:var(--dim2);transition:color .2s}
+.bnav-item.on{color:var(--red)}
+.bnav-item .ico{font-size:1.3rem}
+.bnav-item .lbl{font-size:.58rem;font-weight:600;letter-spacing:1.5px}
+
+/* Pages */
+.page{display:none;padding-bottom:calc(60px + var(--safe-b))}
+.page.on{display:block;animation:fadeUp .25s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* Page Header */
+.pg-head{padding:calc(max(env(safe-area-inset-top),16px) + 8px) 20px 16px;position:relative}
+.pg-tag{font-size:.6rem;letter-spacing:4px;font-weight:700;margin-bottom:4px}
+.pg-title{font-size:1.5rem;font-weight:900;color:#fff;line-height:1.2}
+
+/* Cards */
+.card{background:var(--s1);border:1px solid var(--brd);border-radius:14px;padding:16px;margin:0 16px 12px}
+.card-sm{background:var(--s1);border:1px solid var(--brd);border-radius:10px;padding:12px 14px}
+
+/* Input Group */
+.inp-group{margin-bottom:16px}
+.inp-label{font-size:.68rem;color:var(--dim);font-weight:600;letter-spacing:1.5px;margin-bottom:6px;display:block}
+.inp{width:100%;background:var(--s2);border:1px solid var(--brd);border-radius:10px;padding:12px 14px;color:var(--text);font-size:1rem;font-weight:500;transition:border-color .2s}
+.inp:focus{border-color:var(--cyan)}
+.inp-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.inp-unit{position:relative}
+.inp-unit .inp{padding-right:40px}
+.inp-unit::after{content:attr(data-unit);position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:.75rem;color:var(--dim);font-weight:600;pointer-events:none;margin-top:10px}
+
+/* Goal Selector */
+.goals{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 16px 12px}
+.goal-btn{padding:14px 12px;border-radius:12px;border:1.5px solid var(--brd);background:var(--s1);cursor:pointer;text-align:left;transition:all .2s}
+.goal-btn.on{border-color:var(--goal-c);background:color-mix(in srgb,var(--goal-c) 8%,var(--s1))}
+.goal-btn .g-ico{font-size:1.3rem;margin-bottom:6px}
+.goal-btn .g-name{font-size:.82rem;font-weight:700;color:#fff}
+.goal-btn .g-desc{font-size:.65rem;color:var(--dim);margin-top:2px;line-height:1.3}
+
+/* Stat Rings */
+.rings{display:flex;justify-content:center;gap:20px;padding:16px 0}
+.ring{text-align:center}
+.ring svg{width:80px;height:80px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:5}
+.ring .bg{stroke:var(--s3)}
+.ring .fg{stroke-linecap:round;transition:stroke-dashoffset .8s ease}
+.ring .val{font-size:1.1rem;font-weight:800;font-family:var(--mono)}
+.ring .rlbl{font-size:.6rem;color:var(--dim);margin-top:2px}
+
+/* Status badges */
+.status-badge{display:inline-block;padding:4px 10px;border-radius:20px;font-size:.68rem;font-weight:700;letter-spacing:.5px}
+
+/* Exercise list */
+.ex-list{display:flex;flex-direction:column;gap:6px}
+.ex-card{background:var(--s1);border:1px solid var(--brd);border-radius:10px;padding:12px;display:flex;align-items:center;gap:10px;transition:all .15s}
+.ex-card.done{opacity:.4}
+.ex-num{font-size:.6rem;font-weight:700;font-family:var(--mono);min-width:22px}
+.ex-info{flex:1;min-width:0}
+.ex-name{font-size:.88rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ex-meta{font-size:.7rem;color:var(--dim);margin-top:2px}
+.ex-tag{font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:4px;font-family:var(--mono);white-space:nowrap}
+.ex-chk{width:26px;height:26px;border-radius:50%;border:2px solid var(--brd2);background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s}
+.ex-chk.on{border-color:var(--green);background:var(--green)}
+.ex-chk.on::after{content:'✓';color:#000;font-size:.7rem;font-weight:800}
+
+/* Info boxes */
+.info-box{border-radius:10px;padding:10px 13px;margin-bottom:8px}
+.info-box .ib-tag{font-size:.55rem;letter-spacing:2.5px;font-weight:700;margin-bottom:3px}
+.info-box .ib-val{font-size:.78rem;line-height:1.5}
+
+/* Section toggle */
+.sec-toggle{width:100%;padding:14px;border-radius:12px;border:1px solid var(--brd);background:var(--s1);cursor:pointer;display:flex;justify-content:space-between;align-items:center;color:var(--dim);transition:all .2s;margin-bottom:6px}
+.sec-toggle.on{border-color:var(--brd2);color:var(--text)}
+.sec-toggle .st-title{font-size:.85rem;font-weight:600}
+.sec-toggle .st-sub{font-size:.62rem;color:var(--dim);margin-top:2px}
+.sec-body{background:var(--s1);border:1px solid var(--brd);border-top:none;border-radius:0 0 12px 12px;padding:14px;margin-top:-7px;margin-bottom:10px}
+
+/* Tabs */
+.day-tabs{display:flex;overflow-x:auto;gap:4px;padding:0 16px 12px;scrollbar-width:none}
+.day-tabs::-webkit-scrollbar{display:none}
+.dtab{flex:0 0 auto;padding:8px 14px;border-radius:10px;border:1px solid var(--brd);background:var(--s1);cursor:pointer;text-align:center;transition:all .15s;min-width:50px}
+.dtab.on{border-color:var(--accent)}
+.dtab .dd{font-size:1rem;font-weight:800}
+.dtab .dt{font-size:.5rem;font-weight:600;letter-spacing:1.5px;margin-top:1px}
+.dtab .dot{width:5px;height:5px;border-radius:50%;margin:4px auto 0}
+
+/* Progress */
+.prog-bar{height:4px;background:var(--s3);border-radius:2px;overflow:hidden;margin:6px 0}
+.prog-fill{height:100%;border-radius:2px;transition:width .4s ease}
+
+/* Timer */
+.timer-dock{position:fixed;bottom:calc(54px + var(--safe-b));left:12px;right:12px;background:rgba(14,14,20,.96);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--brd2);border-radius:16px;padding:12px 16px;display:flex;align-items:center;gap:12px;z-index:150;transform:translateY(calc(100% + 80px));transition:transform .3s ease}
+.timer-dock.show{transform:translateY(0)}
+.timer-time{font-size:1.6rem;font-weight:800;font-family:var(--mono);min-width:80px;text-align:center;font-variant-numeric:tabular-nums}
+.timer-btns{display:flex;gap:6px}
+.t-btn{padding:8px 14px;border:none;border-radius:8px;font-size:.72rem;font-weight:700;cursor:pointer;letter-spacing:.5px}
+.t-btn.go{background:var(--red);color:#fff}
+.t-btn.x{background:var(--s3);color:var(--dim)}
+.t-presets{display:flex;gap:4px;margin-left:auto}
+.t-pre{padding:6px 8px;border:1px solid var(--brd);border-radius:6px;background:none;color:var(--dim);font-family:var(--mono);font-size:.65rem;cursor:pointer;font-weight:600}
+.t-pre.on{border-color:var(--cyan);color:var(--cyan)}
+
+/* Memo */
+.memo-ta{width:100%;background:var(--s2);border:1px solid var(--brd);border-radius:10px;padding:12px;color:var(--text);font-size:.85rem;font-family:var(--font);resize:vertical;min-height:90px;line-height:1.6}
+.memo-ta:focus{border-color:var(--cyan)}
+.wk-btns{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;scrollbar-width:none}
+.wk-btns::-webkit-scrollbar{display:none}
+.wk-btn{padding:6px 12px;border:1px solid var(--brd);border-radius:8px;background:none;color:var(--dim);font-size:.7rem;font-weight:600;cursor:pointer;white-space:nowrap}
+.wk-btn.on{border-color:var(--cyan);color:var(--cyan);background:rgba(0,229,255,.06)}
+
+/* Diet card */
+.diet-item{display:flex;gap:12px;padding:10px 0;align-items:flex-start}
+.diet-item+.diet-item{border-top:1px solid var(--brd)}
+.di-ico{font-size:1.2rem;flex-shrink:0;margin-top:2px}
+.di-lbl{font-size:.68rem;color:var(--cyan);font-weight:700;letter-spacing:.5px}
+.di-val{font-size:.88rem;color:var(--text);font-weight:500}
+.di-note{font-size:.72rem;color:var(--dim);margin-top:1px}
+
+/* Analysis tags */
+.atag{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:8px;font-size:.7rem;font-weight:600;margin:3px 4px 3px 0}
+
+/* Animations */
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.pulsing{animation:pulse 1s ease infinite}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ═══════════════════════════════════════
+// DATA & LOGIC ENGINE
+// ═══════════════════════════════════════
+
+const GOALS={
+  bulk:{id:'bulk',name:'벌크업',desc:'근비대 + 체중 증가',icon:'🏋️',color:'var(--red)',
+    split:'Push/Pull/Legs 2회전',calAdj:300,protMul:2.2,carbRatio:.45,fatRatio:.25},
+  cut:{id:'cut',name:'다이어트',desc:'체지방 감량 + 근손실 최소화',icon:'🔥',color:'var(--amber)',
+    split:'전신 + 유산소 병행',calAdj:-400,protMul:2.4,carbRatio:.35,fatRatio:.3},
+  cardio:{id:'cardio',name:'유산소 위주',desc:'심폐지구력 + 러닝 퍼포먼스',icon:'🏃',color:'var(--cyan)',
+    split:'러닝 3일 + 근력 2일',calAdj:100,protMul:1.8,carbRatio:.5,fatRatio:.25},
+  strength:{id:'strength',name:'무산소 위주',desc:'순수 근력 + 파워 향상',icon:'💪',color:'var(--purple)',
+    split:'근력 4일 + 유산소 1일',calAdj:200,protMul:2.0,carbRatio:.4,fatRatio:.3}
+};
+
+const PLANS={
+  bulk:[
+    {day:"월",label:"Push A",type:"strength",focus:"가슴 / 어깨 / 삼두",dur:"50–60분",warmup:"밴드 패스스루, 암 서클 3분",
+     ex:[{n:"다이아몬드 푸시업",s:"4",r:"12–15",t:"삼두·가슴 안쪽"},{n:"딥스 (벤치)",s:"4",r:"10–12",t:"가슴 강조 — 앞기울임"},{n:"파이크 푸시업 (발 높이)",s:"4",r:"8–12",t:"전면 삼각근"},{n:"아처 푸시업",s:"3",r:"각 6–8",t:"대흉근 스트레치"},{n:"스컬크러셔 (밴드/벤치)",s:"3",r:"12–15",t:"삼두 장두"},{n:"숄더 탭 플랭크",s:"3",r:"20회",t:"코어 안정화"}],prog:"매주 1–2회 증가 or 배낭 0.5–1kg 추가"},
+    {day:"화",label:"Pull A",type:"strength",focus:"등 / 이두 / 코어",dur:"50–60분",warmup:"숄더 서클, 밴드 풀어파트 2분",
+     ex:[{n:"오버핸드 풀업",s:"4",r:"최대 (8–12)",t:"못하면 네거티브 5초"},{n:"언더그립 친업",s:"3",r:"8–10",t:"이두 집중"},{n:"아처 풀업",s:"3",r:"각 3–5",t:"강도 업"},{n:"인버티드 로우",s:"3",r:"12–15",t:"등 중부"},{n:"행잉 레그레이즈",s:"3",r:"10–15",t:"하복부"},{n:"앉은 카프레이즈",s:"3",r:"15–20",t:"솔리우스"}],prog:"점진적 과부하 — 볼륨 주 10% 이내"},
+    {day:"수",label:"Legs",type:"strength",focus:"하체 / 둔근 / 코어",dur:"50–60분",warmup:"에어스쿼트 10회, 런지 워크 2분",
+     ex:[{n:"불가리안 스플릿 스쿼트",s:"4",r:"각 10–12",t:"하체·둔근 핵심"},{n:"점프 스쿼트",s:"3",r:"12–15",t:"파워 + 폭발력"},{n:"런지 워크",s:"3",r:"각 12",t:"둔근·대퇴사두"},{n:"싱글레그 데드리프트",s:"3",r:"각 10",t:"햄스트링·밸런스"},{n:"선 카프레이즈 (계단 엣지)",s:"4",r:"15–20",t:"비복근"},{n:"플랭크 홀드",s:"3",r:"45–60초",t:"코어 마무리"}],prog:"매주 중량(배낭) 0.5–1kg 추가"},
+    {day:"목",label:"Rest / Mobility",type:"rest",focus:"회복 / 가동성",dur:"20–30분",warmup:"",
+     ex:[{n:"폼롤러 전신 롤링",s:"1",r:"10분",t:"등, 허벅지, 종아리"},{n:"힙플렉서 스트레치",s:"2",r:"30초",t:"런지 자세"},{n:"흉추 회전",s:"2",r:"10회/방향",t:"자세 교정"},{n:"월 앵클 모빌리티",s:"2",r:"15회",t:"발목 가동성"}],prog:""},
+    {day:"금",label:"Push B",type:"strength",focus:"가슴 / 어깨 / 삼두",dur:"50–60분",warmup:"밴드 워크, 암 서클",
+     ex:[{n:"와이드 그립 푸시업",s:"4",r:"15–20",t:"대흉근 외측"},{n:"핸드스탠드 푸시업 (벽)",s:"4",r:"5–8",t:"어깨 파워"},{n:"딥스 (벤치) — 슬로우",s:"3",r:"8 (3초 내리기)",t:"TUT 가슴"},{n:"클로즈 푸시업",s:"3",r:"12–15",t:"삼두"},{n:"레터럴 레이즈 (밴드)",s:"3",r:"15–20",t:"측면 삼각근"},{n:"데드 행",s:"3",r:"30–45초",t:"그립·감압"}],prog:"핸드스탠드 푸시업 프리스탠딩 목표"},
+    {day:"토",label:"Pull B + Run",type:"cardio",focus:"등 + 가벼운 유산소",dur:"60–70분",warmup:"동적 스트레칭 5분",
+     ex:[{n:"풀업 → 딥스 슈퍼세트",s:"4",r:"풀업 6 + 딥스 8",t:"휴식 90초"},{n:"L-싯 홀드",s:"3",r:"10–20초",t:"복근·굴곡근"},{n:"존2 러닝",s:"1",r:"4–6km",t:"심박 130–150bpm"},{n:"쿨다운 워크",s:"1",r:"5분",t:"종아리 스트레칭 필수"}],cooldown:"폼롤러 + 종아리 스트레칭",prog:"러닝 격주 0.5km 추가"},
+    {day:"일",label:"Rest",type:"rest",focus:"완전 휴식",dur:"자유",warmup:"",
+     ex:[{n:"가벼운 산책 (선택)",s:"1",r:"20–30분",t:"의무 아님"}],prog:""}
+  ],
+  cut:[
+    {day:"월",label:"Full Body A",type:"strength",focus:"전신 복합 + HIIT",dur:"50–60분",warmup:"점핑잭 2분, 인치웜 3회",
+     ex:[{n:"풀업",s:"4",r:"최대",t:"상체 당기기"},{n:"푸시업 (클로즈+와이드 교차)",s:"4",r:"12–15",t:"가슴·삼두 교차"},{n:"불가리안 스플릿 스쿼트",s:"3",r:"각 12",t:"하체"},{n:"딥스",s:"3",r:"10–12",t:"가슴·삼두"},{n:"HIIT: 버피",s:"4",r:"30초 ON / 30초 OFF",t:"지방 연소"},{n:"플랭크",s:"3",r:"45초",t:"코어 마무리"}],prog:"HIIT 라운드 수 점진 증가"},
+    {day:"화",label:"Cardio A",type:"cardio",focus:"유산소 지구력",dur:"40–50분",warmup:"브리스크 워크 5분",
+     ex:[{n:"존2 러닝",s:"1",r:"5–7km",t:"심박 130–150bpm"},{n:"마지막 1km 페이스업",s:"1",r:"",t:"네거티브 스플릿"}],cooldown:"종아리 스트레칭 + 폼롤러",prog:"격주 0.5km 추가"},
+    {day:"수",label:"Full Body B",type:"strength",focus:"전신 + 코어 집중",dur:"50–60분",warmup:"동적 스트레칭 3분",
+     ex:[{n:"친업",s:"4",r:"8–10",t:"이두·등"},{n:"파이크 푸시업",s:"4",r:"8–12",t:"어깨"},{n:"런지 워크",s:"3",r:"각 12",t:"하체"},{n:"행잉 레그레이즈",s:"3",r:"12–15",t:"하복부"},{n:"마운틴 클라이머",s:"4",r:"30초",t:"전신 유산소"},{n:"카프레이즈",s:"3",r:"15–20",t:"종아리"}],prog:"슈퍼세트로 전환해 강도 UP"},
+    {day:"목",label:"Rest / Mobility",type:"rest",focus:"회복 / 가동성",dur:"20–30분",warmup:"",
+     ex:[{n:"폼롤러 전신",s:"1",r:"10분",t:"근막 이완"},{n:"힙플렉서 스트레치",s:"2",r:"30초",t:"런지 자세"},{n:"흉추 회전",s:"2",r:"10회/방향",t:"자세 교정"},{n:"월 앵클 모빌리티",s:"2",r:"15회",t:"발목"}],prog:""},
+    {day:"금",label:"Full Body C",type:"strength",focus:"전신 서킷",dur:"45–55분",warmup:"점핑잭 + 스쿼트 10회",
+     ex:[{n:"풀업 → 푸시업 → 스쿼트 서킷",s:"4",r:"8+12+15",t:"3분 서킷 × 4라운드"},{n:"딥스",s:"3",r:"10–12",t:"가슴·삼두"},{n:"싱글레그 데드리프트",s:"3",r:"각 10",t:"후면 사슬"},{n:"데드 행",s:"3",r:"30초",t:"그립 + 감압"}],prog:"서킷 라운드 시간 단축 목표"},
+    {day:"토",label:"Cardio B",type:"cardio",focus:"인터벌 + 롱런 교차",dur:"50–60분",warmup:"워크 + 동적 스트레칭 5분",
+     ex:[{n:"인터벌 (격주 A)",s:"6",r:"400m 전력 + 200m 회복",t:"심박 85–90% MHR"},{n:"롱런 (격주 B)",s:"1",r:"8–10km",t:"편안한 페이스"}],cooldown:"쿨다운 워크 5분 + 스트레칭",prog:"인터벌 1세트 / 롱런 1km 격주 추가"},
+    {day:"일",label:"Rest",type:"rest",focus:"완전 휴식",dur:"자유",warmup:"",
+     ex:[{n:"가벼운 산책 (선택)",s:"1",r:"20–30분",t:"의무 아님"}],prog:""}
+  ],
+  cardio:[
+    {day:"월",label:"Run A — Tempo",type:"cardio",focus:"템포런",dur:"40–50분",warmup:"워크 5분 + 동적 스트레칭",
+     ex:[{n:"워밍업 조깅",s:"1",r:"1.5km",t:"편안한 페이스"},{n:"템포 러닝",s:"1",r:"4–6km",t:"대화 어려운 페이스 (LT)"},{n:"쿨다운 조깅",s:"1",r:"1km",t:"심박 안정화"}],cooldown:"종아리 스트레칭 + 폼롤러",prog:"템포 구간 격주 0.5km 추가"},
+    {day:"화",label:"Upper Body",type:"strength",focus:"상체 근력 유지",dur:"40–50분",warmup:"밴드 풀어파트, 암 서클",
+     ex:[{n:"풀업",s:"4",r:"최대",t:"등·이두"},{n:"딥스",s:"4",r:"10–12",t:"가슴·삼두"},{n:"파이크 푸시업",s:"3",r:"8–12",t:"어깨"},{n:"인버티드 로우",s:"3",r:"12–15",t:"등 중부"},{n:"행잉 레그레이즈",s:"3",r:"10–15",t:"코어"},{n:"카프레이즈",s:"3",r:"15–20",t:"종아리"}],prog:"매주 1–2회 증가"},
+    {day:"수",label:"Run B — Easy",type:"cardio",focus:"이지런 / 회복 러닝",dur:"35–45분",warmup:"워크 5분",
+     ex:[{n:"존2 이지런",s:"1",r:"5–8km",t:"심박 130–145bpm, 대화 가능"},{n:"마지막 1km 네거티브 스플릿",s:"1",r:"",t:"페이스 살짝 올리기"}],cooldown:"스트레칭 5분",prog:"격주 0.5–1km 추가"},
+    {day:"목",label:"Rest / Mobility",type:"rest",focus:"회복 / 가동성",dur:"20–30분",warmup:"",
+     ex:[{n:"폼롤러 전신",s:"1",r:"10분",t:"하체 집중"},{n:"힙플렉서 스트레치",s:"2",r:"30초",t:""},{n:"흉추 회전",s:"2",r:"10회/방향",t:"자세 교정"},{n:"월 앵클 모빌리티",s:"2",r:"15회",t:"발목 가동성"}],prog:""},
+    {day:"금",label:"Lower + Core",type:"strength",focus:"하체 근력 + 코어",dur:"45–55분",warmup:"에어스쿼트 10회, 런지 3분",
+     ex:[{n:"불가리안 스플릿 스쿼트",s:"3",r:"각 10–12",t:"하체·둔근"},{n:"싱글레그 데드리프트",s:"3",r:"각 10",t:"햄스트링"},{n:"점프 스쿼트",s:"3",r:"10–12",t:"파워"},{n:"선 카프레이즈",s:"4",r:"15–20",t:"비복근"},{n:"L-싯 홀드",s:"3",r:"10–20초",t:"코어"},{n:"사이드 플랭크",s:"2",r:"각 30초",t:"코어 측면"}],prog:"볼륨 주 10% 이내 증가"},
+    {day:"토",label:"Long Run",type:"cardio",focus:"롱런",dur:"60–80분",warmup:"워크 + 동적 스트레칭 5분",
+     ex:[{n:"롱런",s:"1",r:"10–15km",t:"편안한 페이스 유지"},{n:"워크 쿨다운",s:"1",r:"5분",t:""}],cooldown:"종아리 스트레칭 세트 필수 + 폼롤러",prog:"격주 1km씩 증가 (최대 하프 마라톤 목표)"},
+    {day:"일",label:"Rest",type:"rest",focus:"완전 휴식",dur:"자유",warmup:"",
+     ex:[{n:"가벼운 산책 (선택)",s:"1",r:"20–30분",t:"의무 아님"}],prog:""}
+  ],
+  strength:[
+    {day:"월",label:"Upper Push",type:"strength",focus:"가슴 / 어깨 / 삼두",dur:"55–65분",warmup:"밴드 패스스루, 암 서클 3분",
+     ex:[{n:"핸드스탠드 푸시업 (벽)",s:"5",r:"3–6",t:"순수 어깨 파워"},{n:"딥스 — 가중 (배낭)",s:"4",r:"6–8",t:"가슴·삼두 고중량"},{n:"다이아몬드 푸시업 — 슬로우",s:"4",r:"8 (3초 내리기)",t:"TUT 극대화"},{n:"아처 푸시업",s:"3",r:"각 5–8",t:"대흉근"},{n:"파이크 to 플랭크",s:"3",r:"10회",t:"코어 연결"},{n:"레터럴 레이즈 (밴드)",s:"3",r:"15–20",t:"측면 삼각근"}],prog:"핸드스탠드 푸시업 프리스탠딩 목표"},
+    {day:"화",label:"Upper Pull",type:"strength",focus:"등 / 이두 / 코어",dur:"55–65분",warmup:"숄더 서클, 밴드 풀어파트",
+     ex:[{n:"가중 풀업 (배낭)",s:"5",r:"3–6",t:"최대 근력"},{n:"아처 풀업",s:"4",r:"각 3–5",t:"편측 강도"},{n:"언더그립 친업",s:"3",r:"8–10",t:"이두"},{n:"인버티드 로우 — 발 높이",s:"3",r:"10–12",t:"등 중부 고강도"},{n:"행잉 레그레이즈",s:"3",r:"10–15",t:"하복부"},{n:"데드 행",s:"3",r:"최대",t:"그립 강화"}],prog:"가중 0.5–1kg 매주 추가"},
+    {day:"수",label:"Legs Power",type:"strength",focus:"하체 / 둔근",dur:"55–65분",warmup:"에어스쿼트, 런지 워크 3분",
+     ex:[{n:"피스톨 스쿼트 (보조)",s:"4",r:"각 3–5",t:"편측 최대 근력"},{n:"불가리안 스플릿 — 가중",s:"4",r:"각 8",t:"배낭 착용"},{n:"점프 스쿼트 (폭발력)",s:"4",r:"8–10",t:"파워"},{n:"싱글레그 데드리프트",s:"3",r:"각 10",t:"후면 사슬"},{n:"선 카프레이즈 — 편측",s:"3",r:"각 15",t:"비복근"},{n:"앉은 카프레이즈",s:"3",r:"15–20",t:"솔리우스"}],prog:"피스톨 스쿼트 무보조 목표"},
+    {day:"목",label:"Rest / Mobility",type:"rest",focus:"회복 / 가동성",dur:"25–35분",warmup:"",
+     ex:[{n:"폼롤러 전신 롤링",s:"1",r:"10분",t:"등, 허벅지, 종아리"},{n:"힙 90/90 스트레치",s:"2",r:"각 30초",t:"고관절 가동성"},{n:"흉추 회전",s:"2",r:"10회/방향",t:"자세 교정"},{n:"월 앵클 모빌리티",s:"2",r:"15회",t:"발목 가동성"}],prog:""},
+    {day:"금",label:"Full Body Power",type:"strength",focus:"전신 복합 파워",dur:"55–65분",warmup:"점핑잭, 인치웜 3분",
+     ex:[{n:"머슬업 (or 풀업→딥스 트랜지션)",s:"4",r:"3–5",t:"상체 종합"},{n:"가중 딥스",s:"4",r:"5–8",t:"푸시 파워"},{n:"가중 불가리안",s:"3",r:"각 8",t:"하체"},{n:"L-싯 홀드",s:"3",r:"15–30초",t:"코어 파워"},{n:"와이드 그립 푸시업 — 폭발",s:"3",r:"10–12",t:"대흉근"},{n:"행잉 와이퍼",s:"3",r:"8–10",t:"사선 복근"}],prog:"머슬업 연속 5회 목표"},
+    {day:"토",label:"Active Recovery",type:"cardio",focus:"가벼운 유산소 + 모빌리티",dur:"30–40분",warmup:"",
+     ex:[{n:"존2 러닝 or 산책",s:"1",r:"3–5km",t:"심박 130bpm 이하"},{n:"폼롤러 + 스트레칭",s:"1",r:"15분",t:"전신 회복"}],cooldown:"종아리 스트레칭",prog:""},
+    {day:"일",label:"Rest",type:"rest",focus:"완전 휴식",dur:"자유",warmup:"",
+     ex:[{n:"가벼운 산책 (선택)",s:"1",r:"20–30분",t:"의무 아님"}],prog:""}
+  ]
+};
+
+const TC={strength:{bg:'#0f0f1a',accent:'var(--red)',label:'근력'},cardio:{bg:'#080f16',accent:'var(--cyan)',label:'유산소'},rest:{bg:'var(--s1)',accent:'var(--dim)',label:'회복'}};
+
+// ─── STATE ───
+let S={
+  page:'dash',
+  profile:{height:183,weight:71,muscle:35,fat:11,gender:'male',age:28},
+  goal:'bulk',
+  activeDay:Math.min(Math.max(new Date().getDay()-1,0),6),
+  checks:{},
+  timer:{sec:60,on:false,preset:60},
+  memoWeek:getWeek(),
+  memos:{},
+  showCalf:false,showNut:false
+};
+
+function getWeek(){const d=new Date(),o=new Date(d.getFullYear(),0,1);return d.getFullYear()+'-W'+String(Math.ceil(((d-o)/864e5+o.getDay()+1)/7)).padStart(2,'0')}
+function weekOpts(){const w=[];for(let i=-4;i<=0;i++){const d=new Date();d.setDate(d.getDate()+i*7);const o=new Date(d.getFullYear(),0,1);const k=d.getFullYear()+'-W'+String(Math.ceil(((d-o)/864e5+o.getDay()+1)/7)).padStart(2,'0');w.push({k,l:i===0?'이번 주':i===-1?'지난 주':`${-i}주 전`})}return w}
+
+function load(){try{const d=JSON.parse(localStorage.getItem('bp_v2')||'{}');if(d.profile)S.profile=d.profile;if(d.goal)S.goal=d.goal;if(d.checks)S.checks=d.checks;if(d.memos)S.memos=d.memos}catch(e){}}
+function save(){try{localStorage.setItem('bp_v2',JSON.stringify({profile:S.profile,goal:S.goal,checks:S.checks,memos:S.memos}))}catch(e){}}
+load();
+
+// ─── BODY ANALYSIS ───
+function calcBMI(){return S.profile.weight/((S.profile.height/100)**2)}
+function calcTDEE(){
+  const {weight,height,age,gender}=S.profile;
+  const bmr=gender==='male'?10*weight+6.25*height-5*age+5:10*weight+6.25*height-5*age-161;
+  return Math.round(bmr*1.55);
+}
+function calcTargetCal(){return calcTDEE()+GOALS[S.goal].calAdj}
+function calcMacros(){
+  const g=GOALS[S.goal],cal=calcTargetCal(),p=S.profile.weight*g.protMul;
+  const pCal=p*4,fCal=cal*g.fatRatio,cCal=cal-pCal-fCal;
+  return{protein:Math.round(p),carb:Math.round(cCal/4),fat:Math.round(fCal/9),cal}
+}
+function bodyStatus(){
+  const bmi=calcBMI(),{fat,muscle,weight}=S.profile;
+  const smm=muscle/weight*100;
+  let bmiStatus,fatStatus,smmStatus,overall;
+  if(bmi<18.5)bmiStatus={t:'저체중',c:'var(--cyan)'};else if(bmi<23)bmiStatus={t:'정상',c:'var(--green)'};else if(bmi<25)bmiStatus={t:'과체중',c:'var(--amber)'};else bmiStatus={t:'비만',c:'var(--red)'};
+  if(fat<10)fatStatus={t:'매우 낮음',c:'var(--cyan)'};else if(fat<15)fatStatus={t:'낮음 (운동)',c:'var(--green)'};else if(fat<20)fatStatus={t:'보통',c:'var(--amber)'};else fatStatus={t:'높음',c:'var(--red)'};
+  if(smm>45)smmStatus={t:'매우 높음',c:'var(--green)'};else if(smm>40)smmStatus={t:'높음',c:'var(--cyan)'};else if(smm>35)smmStatus={t:'보통',c:'var(--amber)'};else smmStatus={t:'낮음',c:'var(--red)'};
+  const score=Math.min(100,Math.round((smm/50*40)+(1-fat/30)*40+(bmi>=18.5&&bmi<25?20:bmi>=16&&bmi<28?10:0)));
+  return{bmi:bmi.toFixed(1),bmiStatus,fatStatus,smmStatus,smm:smm.toFixed(1),score}
+}
+function goalRec(){
+  const{fat,muscle,weight}=S.profile,bmi=calcBMI(),smm=muscle/weight*100;const recs=[];
+  if(fat>18)recs.push({t:'체지방 감량 추천',d:`체지방 ${fat}%로 다소 높아요. 다이어트 목표로 15% 이하를 먼저 만들면 벌크업 효율이 높아져요.`,c:'var(--amber)'});
+  if(fat<10)recs.push({t:'체지방 매우 낮음',d:'체지방이 10% 미만이면 호르몬 밸런스에 영향. 린벌크로 근육 증가와 함께 체지방 약간 올리기를 권장.',c:'var(--cyan)'});
+  if(smm<38)recs.push({t:'골격근량 부족',d:`SMM ${smm.toFixed(1)}%로 평균 이하. 무산소 운동 비중을 늘려 근비대 우선.`,c:'var(--red)'});
+  if(smm>45)recs.push({t:'근육량 우수',d:'SMM이 높아서 어떤 목표든 좋은 베이스. 유산소 목표로 심폐지구력을 높이면 시너지.',c:'var(--green)'});
+  if(bmi>=25)recs.push({t:'BMI 과체중 구간',d:'체중 관리가 필요. 유산소 병행 다이어트 목표를 추천.',c:'var(--amber)'});
+  if(recs.length===0)recs.push({t:'균형 잡힌 상태',d:`현재 상태가 양호해요. ${S.goal==='bulk'?'벌크업':S.goal==='cut'?'다이어트':'선택한 목표'}를 진행하기 좋은 컨디션!`,c:'var(--green)'});
+  return recs;
+}
+
+// ─── TIMER ───
+let TI=null,TR=S.timer.preset;
+function timerStart(){if(S.timer.on)return;S.timer.on=true;TI=setInterval(()=>{TR--;if(TR<=0){clearInterval(TI);S.timer.on=false;TR=S.timer.preset;try{navigator.vibrate&&navigator.vibrate([200,100,200,100,200])}catch(e){}try{const a=new(window.AudioContext||window.webkitAudioContext)();[0,.15,.3].forEach(t=>{const o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.value=.3;o.start(a.currentTime+t);o.stop(a.currentTime+t+.12)})}catch(e){}}R()},1e3);R()}
+function timerStop(){clearInterval(TI);S.timer.on=false;TR=S.timer.preset;R()}
+function timerSet(s){S.timer.preset=s;if(!S.timer.on)TR=s;R()}
+
+// ─── CHECKS ───
+function ck(di,ei){return`${getWeek()}_${S.goal}_${di}_${ei}`}
+function isOn(di,ei){return!!S.checks[ck(di,ei)]}
+function tog(di,ei){S.checks[ck(di,ei)]=!S.checks[ck(di,ei)];save();R()}
+function dayProg(di){const ex=PLANS[S.goal][di].ex;const d=ex.filter((_,i)=>isOn(di,i)).length;return{d,t:ex.length,p:ex.length?Math.round(d/ex.length*100):0}}
+
+// ─── RENDER ───
+function R(){
+  const a=document.getElementById('app');
+  const plan=PLANS[S.goal];const dd=plan[S.activeDay];const tc=TC[dd.type];
+  const bs=bodyStatus();const mc=calcMacros();const prog=dayProg(S.activeDay);
+  const G=GOALS[S.goal];
+
+  a.innerHTML=`
+
+  <!-- ═══ DASHBOARD ═══ -->
+  <div class="page ${S.page==='dash'?'on':''}">
+  <div class="pg-head"><div class="pg-tag" style="color:var(--red)">BODY PROTOCOL</div><div class="pg-title">대시보드</div></div>
+
+  <!-- Body Stats -->
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <div style="font-size:.75rem;font-weight:700;color:#fff">신체 정보</div>
+      <button onclick="S.page='profile';R()" style="background:var(--s3);border:none;padding:5px 10px;border-radius:6px;color:var(--cyan);font-size:.68rem;font-weight:600;cursor:pointer">수정 ✎</button>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center">
+      ${[['신장',S.profile.height+'cm','var(--dim)'],[`체중`,S.profile.weight+'kg','var(--text)'],[`골격근`,S.profile.muscle+'kg','var(--cyan)'],[`체지방`,S.profile.fat+'%','var(--red)']].map(([l,v,c])=>`
+        <div style="background:var(--s2);border-radius:8px;padding:10px 4px">
+          <div style="font-size:1rem;font-weight:800;color:${c};font-family:var(--mono)">${v}</div>
+          <div style="font-size:.55rem;color:var(--dim);margin-top:2px">${l}</div>
+        </div>`).join('')}
+    </div>
+  </div>
+
+  <!-- Body Analysis -->
+  <div class="card">
+    <div style="font-size:.75rem;font-weight:700;color:#fff;margin-bottom:10px">신체 분석</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px">
+      ${[['BMI',bs.bmi,bs.bmiStatus],['체지방',S.profile.fat+'%',bs.fatStatus],['SMM',bs.smm+'%',bs.smmStatus]].map(([l,v,st])=>`
+        <div style="background:var(--s2);border-radius:8px;padding:10px;text-align:center">
+          <div style="font-size:1.05rem;font-weight:800;color:${st.c};font-family:var(--mono)">${v}</div>
+          <div style="font-size:.55rem;color:var(--dim);margin-top:1px">${l}</div>
+          <div style="font-size:.58rem;color:${st.c};font-weight:600;margin-top:3px">${st.t}</div>
+        </div>`).join('')}
+    </div>
+    <div style="background:var(--s2);border-radius:8px;padding:10px;display:flex;align-items:center;gap:12px">
+      <div style="width:48px;height:48px;border-radius:50%;background:conic-gradient(${bs.score>70?'var(--green)':bs.score>40?'var(--amber)':'var(--red)'} ${bs.score*3.6}deg,var(--s3) 0);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+        <div style="width:36px;height:36px;border-radius:50%;background:var(--s2);display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:800;font-family:var(--mono);color:${bs.score>70?'var(--green)':bs.score>40?'var(--amber)':'var(--red)'}">${bs.score}</div>
+      </div>
+      <div><div style="font-size:.78rem;font-weight:700;color:#fff">종합 컨디션 점수</div><div style="font-size:.65rem;color:var(--dim);margin-top:2px">${bs.score>=75?'매우 좋은 상태입니다':bs.score>=50?'양호한 상태, 개선 여지 있음':'집중 관리가 필요합니다'}</div></div>
+    </div>
+  </div>
+
+  <!-- Recommendations -->
+  <div class="card">
+    <div style="font-size:.75rem;font-weight:700;color:#fff;margin-bottom:10px">맞춤 분석</div>
+    ${goalRec().map(r=>`<div style="background:var(--s2);border-left:3px solid ${r.c};border-radius:0 8px 8px 0;padding:10px 12px;margin-bottom:6px">
+      <div style="font-size:.78rem;font-weight:700;color:${r.c}">${r.t}</div>
+      <div style="font-size:.72rem;color:var(--dim);margin-top:3px;line-height:1.5">${r.d}</div>
+    </div>`).join('')}
+  </div>
+
+  <!-- Goal Selector -->
+  <div style="padding:0 16px 6px"><div style="font-size:.75rem;font-weight:700;color:#fff;margin-bottom:10px">운동 목표</div></div>
+  <div class="goals">
+    ${Object.values(GOALS).map(g=>`<button class="goal-btn${S.goal===g.id?' on':''}" style="--goal-c:${g.color}" onclick="S.goal='${g.id}';S.activeDay=0;save();R()">
+      <div class="g-ico">${g.icon}</div><div class="g-name">${g.name}</div><div class="g-desc">${g.desc}</div>
+    </button>`).join('')}
+  </div>
+
+  <!-- Nutrition Quick -->
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <div style="font-size:.75rem;font-weight:700;color:#fff">오늘의 영양</div>
+      <span style="font-size:.6rem;color:${G.color};font-weight:700">${G.name} 기준</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center">
+      ${[['칼로리',mc.cal+'kcal','var(--amber)'],[`단백질`,mc.protein+'g','var(--red)'],[`탄수화물`,mc.carb+'g','var(--cyan)'],[`지방`,mc.fat+'g','var(--purple)']].map(([l,v,c])=>`
+        <div style="background:var(--s2);border-radius:8px;padding:8px 4px">
+          <div style="font-size:.85rem;font-weight:800;color:${c};font-family:var(--mono)">${v}</div>
+          <div style="font-size:.5rem;color:var(--dim);margin-top:2px">${l}</div>
+        </div>`).join('')}
+    </div>
+  </div>
+  </div>
+
+  <!-- ═══ WORKOUT ═══ -->
+  <div class="page ${S.page==='work'?'on':''}">
+  <div class="pg-head">
+    <div class="pg-tag" style="color:${G.color}">${G.icon} ${G.name.toUpperCase()}</div>
+    <div class="pg-title">${G.split}</div>
+  </div>
+
+  <div class="day-tabs">
+    ${plan.map((d,i)=>{const t=TC[d.type];const p=dayProg(i);const on=i===S.activeDay;return`
+      <button class="dtab${on?' on':''}" style="--accent:${t.accent};${on?`background:${t.bg};border-color:${t.accent};color:${t.accent}`:`color:var(--dim2)`}" onclick="S.activeDay=${i};R()">
+        <div class="dd">${d.day}</div><div class="dt">${t.label}</div>
+        ${p.d>0?`<div class="dot" style="background:${p.p===100?'var(--green)':'var(--dim)'}"></div>`:''}
+      </button>`}).join('')}
+  </div>
+
+  <div style="padding:0 16px 6px;display:flex;justify-content:space-between;align-items:center">
+    <div>
+      <div style="font-size:1.1rem;font-weight:800;color:#fff">${dd.label}</div>
+      <div style="font-size:.7rem;color:var(--dim);margin-top:2px">${dd.focus} · ${dd.dur}</div>
+    </div>
+    <div style="text-align:right">
+      <div style="font-size:1.3rem;font-weight:800;color:${prog.p===100?'var(--green)':tc.accent};font-family:var(--mono)">${prog.p}%</div>
+    </div>
+  </div>
+  <div style="padding:0 16px 12px"><div class="prog-bar"><div class="prog-fill" style="width:${prog.p}%;background:${prog.p===100?'var(--green)':tc.accent}"></div></div></div>
+
+  ${dd.warmup?`<div style="padding:0 16px 8px"><div class="info-box" style="background:rgba(255,255,255,.03);border:1px solid var(--brd)"><div class="ib-tag" style="color:var(--dim)">WARM-UP</div><div class="ib-val" style="color:var(--dim)">${dd.warmup}</div></div></div>`:''}
+
+  <div style="padding:0 16px" class="ex-list">
+    ${dd.ex.map((e,i)=>{const on=isOn(S.activeDay,i);return`
+      <div class="ex-card${on?' done':''}" style="border-left:3px solid ${tc.accent}">
+        <div class="ex-num" style="color:${tc.accent}">${String(i+1).padStart(2,'0')}</div>
+        <div class="ex-info">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            <span class="ex-name">${e.n}</span>
+            ${e.r?`<span class="ex-tag" style="color:${tc.accent};background:color-mix(in srgb,${tc.accent} 12%,transparent)">${e.s}×${e.r}</span>`:''}
+          </div>
+          ${e.t?`<div class="ex-meta">→ ${e.t}</div>`:''}
+        </div>
+        <div class="ex-chk${on?' on':''}" onclick="tog(${S.activeDay},${i})"></div>
+      </div>`}).join('')}
+  </div>
+
+  ${dd.cooldown?`<div style="padding:8px 16px 0"><div class="info-box" style="background:rgba(0,229,255,.04);border:1px solid rgba(0,229,255,.1)"><div class="ib-tag" style="color:var(--cyan)">COOL-DOWN</div><div class="ib-val" style="color:#7dc8db">${dd.cooldown}</div></div></div>`:''}
+  ${dd.prog?`<div style="padding:4px 16px 0"><div class="info-box" style="background:var(--s1);border:1px solid var(--brd)"><div class="ib-tag" style="color:var(--dim2)">PROGRESSIVE OVERLOAD</div><div class="ib-val" style="color:var(--dim)">${dd.prog}</div></div></div>`:''}
+
+  <!-- Calf -->
+  <div style="padding:10px 16px 0">
+    <button class="sec-toggle${S.showCalf?' on':''}" onclick="S.showCalf=!S.showCalf;R()"><div><div class="st-title">종아리 케어 프로토콜</div><div class="st-sub">쥐 + 솔리우스 통증 해결</div></div><span style="font-size:.8rem">${S.showCalf?'▲':'▼'}</span></button>
+    ${S.showCalf?`<div class="sec-body" style="background:#110a0e;border-color:rgba(255,61,90,.1)">
+      <div style="font-size:.58rem;letter-spacing:2px;color:var(--red);font-weight:700;margin-bottom:6px">원인</div>
+      ${plan===PLANS[S.goal]?PLANS.bulk[0].ex:''/*reuse*/,''}
+      ${['마그네슘·전해질 부족','솔리우스 근지구력 부족','러닝 전후 스트레칭 부족'].map(c=>`<div style="font-size:.78rem;color:var(--dim);margin-bottom:3px">✕ ${c}</div>`).join('')}
+      <div style="font-size:.58rem;letter-spacing:2px;color:var(--cyan);font-weight:700;margin:10px 0 6px">해결</div>
+      ${['마그네슘 글리시네이트 300–400mg 저녁 식후','러닝 전: 동적 스트레칭 (레그스윙, 발목 돌리기)','러닝 후: 가스트로크 30초×2 + 솔리우스 30초×2','솔리우스 강화: 앉은 카프레이즈 3×15','전해질 음료 장거리 러닝 전 섭취'].map(f=>`<div style="font-size:.78rem;color:#7dc8db;margin-bottom:4px;padding-left:14px;position:relative"><span style="position:absolute;left:0;color:var(--cyan)">→</span>${f}</div>`).join('')}
+    </div>`:''}
+  </div>
+
+  <div style="height:80px"></div>
+
+  <!-- Timer -->
+  <div class="timer-dock${S.page==='work'?' show':''}">
+    <div class="timer-time${S.timer.on?' pulsing':''}" style="color:${TR<=5&&S.timer.on?'var(--red)':'var(--cyan)'}">${String(Math.floor(TR/60)).padStart(2,'0')}:${String(TR%60).padStart(2,'0')}</div>
+    <div class="timer-btns">
+      ${S.timer.on?`<button class="t-btn x" onclick="timerStop()">STOP</button>`:`<button class="t-btn go" onclick="timerStart()">REST</button>`}
+    </div>
+    <div class="t-presets">
+      ${[30,60,90,120].map(s=>`<button class="t-pre${S.timer.preset===s?' on':''}" onclick="timerSet(${s})">${s}s</button>`).join('')}
+    </div>
+  </div>
+  </div>
+
+  <!-- ═══ DIET ═══ -->
+  <div class="page ${S.page==='diet'?'on':''}">
+  <div class="pg-head"><div class="pg-tag" style="color:var(--green)">NUTRITION</div><div class="pg-title">식단 가이드</div></div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div style="font-size:.78rem;font-weight:700;color:#fff">일일 매크로</div>
+      <span style="font-size:.62rem;color:${G.color};font-weight:700;padding:3px 8px;background:color-mix(in srgb,${G.color} 10%,transparent);border-radius:6px">${G.name}</span>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      ${[['🔥','칼로리',mc.cal+'kcal',`TDEE ${calcTDEE()} ${GOALS[S.goal].calAdj>0?'+':''} ${GOALS[S.goal].calAdj}`,'var(--amber)'],['🥩','단백질',mc.protein+'g',`${GOALS[S.goal].protMul}g × 체중 ${S.profile.weight}kg`,'var(--red)'],['🍚','탄수화물',mc.carb+'g',`총 칼로리의 ${Math.round(GOALS[S.goal].carbRatio*100)}%`,'var(--cyan)'],['🫒','지방',mc.fat+'g',`총 칼로리의 ${Math.round(GOALS[S.goal].fatRatio*100)}%`,'var(--purple)']].map(([ic,l,v,d,c])=>`
+        <div style="background:var(--s2);border-radius:10px;padding:12px">
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px"><span style="font-size:1rem">${ic}</span><span style="font-size:.68rem;color:${c};font-weight:700">${l}</span></div>
+          <div style="font-size:1.2rem;font-weight:800;color:#fff;font-family:var(--mono)">${v}</div>
+          <div style="font-size:.6rem;color:var(--dim);margin-top:3px">${d}</div>
+        </div>`).join('')}
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="font-size:.78rem;font-weight:700;color:#fff;margin-bottom:12px">추천 식품</div>
+    ${getDietFoods().map(f=>`<div class="diet-item"><div class="di-ico">${f.i}</div><div><div class="di-lbl">${f.l}</div><div class="di-val">${f.v}</div><div class="di-note">${f.n}</div></div></div>`).join('')}
+  </div>
+
+  <div class="card">
+    <div style="font-size:.78rem;font-weight:700;color:#fff;margin-bottom:10px">타이밍 가이드</div>
+    ${getMealTiming().map((m,i)=>`<div style="display:flex;gap:10px;margin-bottom:${i<getMealTiming().length-1?'10px':'0'}">
+      <div style="width:3px;background:${G.color};border-radius:2px;flex-shrink:0"></div>
+      <div><div style="font-size:.72rem;color:${G.color};font-weight:700">${m.t}</div><div style="font-size:.78rem;color:var(--dim);margin-top:2px;line-height:1.5">${m.d}</div></div>
+    </div>`).join('')}
+  </div>
+
+  <div class="card">
+    <div style="font-size:.78rem;font-weight:700;color:#fff;margin-bottom:10px">보충제</div>
+    ${getSupps().map(s=>`<div style="display:flex;gap:10px;padding:6px 0;${s!==getSupps().at(-1)?'border-bottom:1px solid var(--brd)':''}">
+      <span style="font-size:.85rem">${s.i}</span>
+      <div><div style="font-size:.78rem;font-weight:600;color:var(--text)">${s.n}</div><div style="font-size:.68rem;color:var(--dim)">${s.d}</div></div>
+    </div>`).join('')}
+  </div>
+  </div>
+
+  <!-- ═══ LOG ═══ -->
+  <div class="page ${S.page==='log'?'on':''}">
+  <div class="pg-head"><div class="pg-tag" style="color:var(--purple)">WEEKLY LOG</div><div class="pg-title">주차별 기록</div></div>
+
+  <div style="padding:0 16px">
+    <div class="wk-btns">${weekOpts().map(w=>`<button class="wk-btn${S.memoWeek===w.k?' on':''}" onclick="S.memoWeek='${w.k}';R()">${w.l}</button>`).join('')}</div>
+    <div style="font-size:.6rem;color:var(--dim2);margin-bottom:10px;font-family:var(--mono)">${S.memoWeek}</div>
+
+    <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:16px">
+      ${plan.map((d,i)=>{const p=dayProg(i);const t=TC[d.type];return`
+        <div style="text-align:center;padding:8px 0;background:var(--s1);border-radius:8px;border:1px solid ${p.p===100?'var(--green)':'var(--brd)'}">
+          <div style="font-size:.72rem;font-weight:700;color:${p.p===100?'var(--green)':t.accent}">${d.day}</div>
+          <div style="font-size:.55rem;color:var(--dim);margin-top:2px;font-family:var(--mono)">${p.p}%</div>
+        </div>`}).join('')}
+    </div>
+
+    <div style="font-size:.65rem;color:var(--dim);font-weight:600;letter-spacing:1.5px;margin-bottom:8px">메모</div>
+    <textarea class="memo-ta" placeholder="이번 주 컨디션, 변경사항, 느낀 점 기록..." oninput="setM('${S.memoWeek}',this.value)">${S.memos[S.memoWeek]||''}</textarea>
+    <div id="sv" style="font-size:.62rem;color:var(--green);margin-top:6px;opacity:0;transition:opacity .3s">저장됨 ✓</div>
+
+    <div style="margin-top:20px">
+      <div style="font-size:.65rem;color:var(--dim);font-weight:600;letter-spacing:1.5px;margin-bottom:10px">지난 기록</div>
+      ${weekOpts().filter(w=>w.k!==S.memoWeek&&S.memos[w.k]).map(w=>`
+        <div style="background:var(--s1);border:1px solid var(--brd);border-radius:10px;padding:12px;margin-bottom:8px">
+          <div style="font-size:.62rem;color:var(--cyan);font-weight:600;margin-bottom:4px">${w.l} · ${w.k}</div>
+          <div style="font-size:.78rem;color:var(--dim);white-space:pre-wrap;line-height:1.5">${S.memos[w.k]}</div>
+        </div>`).join('')||'<div style="font-size:.78rem;color:var(--dim2)">아직 기록이 없어요</div>'}
+    </div>
+  </div>
+  </div>
+
+  <!-- ═══ PROFILE ═══ -->
+  <div class="page ${S.page==='profile'?'on':''}">
+  <div class="pg-head"><div class="pg-tag" style="color:var(--cyan)">SETTINGS</div><div class="pg-title">신체 정보 수정</div></div>
+  <div style="padding:0 16px">
+    <div class="card-sm" style="margin-bottom:16px">
+      <div class="inp-group"><label class="inp-label">성별</label>
+        <div style="display:flex;gap:8px">
+          ${['male','female'].map(g=>`<button onclick="S.profile.gender='${g}';save();R()" style="flex:1;padding:10px;border-radius:10px;border:1.5px solid ${S.profile.gender===g?'var(--cyan)':'var(--brd)'};background:${S.profile.gender===g?'rgba(0,229,255,.08)':'var(--s2)'};color:${S.profile.gender===g?'var(--cyan)':'var(--dim)'};font-weight:600;font-size:.85rem;cursor:pointer;font-family:var(--font)">${g==='male'?'남성':'여성'}</button>`).join('')}
+        </div>
+      </div>
+      <div class="inp-group"><label class="inp-label">나이</label><div class="inp-unit" data-unit="세"><input type="number" class="inp" value="${S.profile.age}" onchange="S.profile.age=+this.value;save();R()"></div></div>
+      <div class="inp-row">
+        <div class="inp-group"><label class="inp-label">신장</label><div class="inp-unit" data-unit="cm"><input type="number" class="inp" value="${S.profile.height}" onchange="S.profile.height=+this.value;save();R()"></div></div>
+        <div class="inp-group"><label class="inp-label">체중</label><div class="inp-unit" data-unit="kg"><input type="number" class="inp" value="${S.profile.weight}" onchange="S.profile.weight=+this.value;save();R()"></div></div>
+      </div>
+      <div class="inp-row">
+        <div class="inp-group"><label class="inp-label">골격근량</label><div class="inp-unit" data-unit="kg"><input type="number" class="inp" value="${S.profile.muscle}" step="0.1" onchange="S.profile.muscle=+this.value;save();R()"></div></div>
+        <div class="inp-group"><label class="inp-label">체지방률</label><div class="inp-unit" data-unit="%"><input type="number" class="inp" value="${S.profile.fat}" step="0.1" onchange="S.profile.fat=+this.value;save();R()"></div></div>
+      </div>
+    </div>
+
+    <!-- Preview -->
+    <div class="card-sm">
+      <div style="font-size:.75rem;font-weight:700;color:#fff;margin-bottom:10px">변경 미리보기</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;text-align:center">
+        ${[['BMI',bodyStatus().bmi,bodyStatus().bmiStatus],['TDEE',calcTDEE()+'kcal',{t:'기초대사',c:'var(--amber)'}],['점수',bodyStatus().score+'/100',{t:bodyStatus().score>=75?'우수':bodyStatus().score>=50?'양호':'관리 필요',c:bodyStatus().score>=75?'var(--green)':bodyStatus().score>=50?'var(--amber)':'var(--red)'}]].map(([l,v,st])=>`
+          <div style="background:var(--s2);border-radius:8px;padding:10px">
+            <div style="font-size:1rem;font-weight:800;color:${st.c};font-family:var(--mono)">${v}</div>
+            <div style="font-size:.55rem;color:var(--dim)">${l}</div>
+            <div style="font-size:.55rem;color:${st.c};font-weight:600;margin-top:2px">${st.t}</div>
+          </div>`).join('')}
+      </div>
+    </div>
+
+    <button onclick="S.page='dash';R()" style="width:100%;margin-top:16px;padding:14px;border-radius:12px;border:none;background:var(--red);color:#fff;font-size:.9rem;font-weight:700;cursor:pointer;font-family:var(--font)">저장 완료</button>
+  </div>
+  </div>
+
+  <!-- ═══ BOTTOM NAV ═══ -->
+  <div class="bnav">
+    ${[['dash','📊','홈'],['work','💪','운동'],['diet','🥗','식단'],['log','📝','기록']].map(([p,i,l])=>`
+      <button class="bnav-item${S.page===p?' on':''}" onclick="S.page='${p}';R()"><div class="ico">${i}</div><div class="lbl">${l}</div></button>`).join('')}
+  </div>`;
+}
+
+function setM(w,t){S.memos[w]=t;save();const e=document.getElementById('sv');if(e){e.style.opacity='1';setTimeout(()=>e.style.opacity='0',1500)}}
+
+// ─── DIET HELPERS ───
+function getDietFoods(){
+  const base=[{i:'🥩',l:'단백질',v:'닭가슴살, 달걀, 두부, 그릭요거트, 참치',n:'매끼 30–40g 단백질 확보'},{i:'💧',l:'수분',v:'하루 2.5–3L',n:'운동일은 +500ml, 전해질 포함'}];
+  if(S.goal==='bulk')return[...base,{i:'🍚',l:'탄수화물',v:'현미, 고구마, 바나나, 오트밀, 통밀빵',n:'운동 전후 탄수화물 집중 배치'},{i:'🥜',l:'건강한 지방',v:'아보카도, 견과류, 올리브오일',n:'칼로리 밀도 높은 식품으로 잉여 확보'},{i:'🥛',l:'간식',v:'프로틴 셰이크 + 바나나 + 견과류',n:'식간에 300–400kcal 추가'}];
+  if(S.goal==='cut')return[...base,{i:'🥬',l:'채소',v:'브로콜리, 시금치, 양배추, 파프리카',n:'포만감 높이고 칼로리 낮추기'},{i:'🍚',l:'탄수화물 (제한)',v:'현미, 고구마 — 운동 전후에만',n:'비운동일은 탄수화물 30% 감량'},{i:'🫖',l:'식욕 억제',v:'녹차, 블랙커피, 곤약',n:'공복감 관리'}];
+  if(S.goal==='cardio')return[...base,{i:'🍌',l:'빠른 탄수',v:'바나나, 꿀, 젤리, 스포츠 드링크',n:'러닝 전 30분에 간단 탄수 섭취'},{i:'🍚',l:'복합 탄수',v:'현미, 오트밀, 통밀 파스타',n:'글리코겐 보충 — 총 칼로리의 50%'},{i:'🧂',l:'전해질',v:'나트륨, 칼륨, 마그네슘',n:'장거리 러닝 시 필수'}];
+  return[...base,{i:'🍚',l:'탄수화물',v:'현미, 고구마, 오트밀',n:'운동 전 2시간에 복합 탄수'},{i:'🥜',l:'지방',v:'견과류, 아보카도, 올리브오일',n:'호르몬 생성에 필수'},{i:'🫙',l:'크레아틴',v:'크레아틴 모노하이드레이트 5g/일',n:'근력·파워 향상 보조'}];
+}
+function getMealTiming(){
+  if(S.goal==='bulk')return[{t:'기상 후 30분',d:'단백질 30g + 복합 탄수 (오트밀, 달걀)'},{t:'운동 1.5시간 전',d:'탄수 중심 식사 (현미, 고구마 + 단백질)'},{t:'운동 직후 30분',d:'프로틴 셰이크 + 바나나 (빠른 흡수)'},{t:'취침 전',d:'카제인 단백질 or 그릭요거트 (야간 근합성)'}];
+  if(S.goal==='cut')return[{t:'기상 후',d:'단백질 위주 아침 (달걀 3개 + 채소)'},{t:'운동 전 1시간',d:'소량 탄수 (바나나 반 개 + 블랙커피)'},{t:'운동 후',d:'프로틴 셰이크 + 채소 (저칼로리 고단백)'},{t:'저녁',d:'단백질 + 채소 위주 (탄수 최소화)'}];
+  if(S.goal==='cardio')return[{t:'러닝 2시간 전',d:'복합 탄수 식사 (현미 + 닭가슴살)'},{t:'러닝 30분 전',d:'바나나 or 에너지 젤'},{t:'러닝 직후',d:'탄수:단백질 = 3:1 (초코우유, 프로틴+바나나)'},{t:'저녁',d:'글리코겐 보충 — 복합 탄수 + 단백질'}];
+  return[{t:'기상 후',d:'단백질 30g + 탄수화물 (에너지 기반)'},{t:'운동 2시간 전',d:'복합 탄수 + 단백질 (글리코겐 충전)'},{t:'운동 직후',d:'크레아틴 5g + 프로틴 셰이크 + 탄수'},{t:'취침 전',d:'카제인 단백질 or 두부 (야간 회복)'}];
+}
+function getSupps(){
+  const base=[{i:'🫙',n:'마그네슘 글리시네이트 300–400mg',d:'저녁 식후 · 종아리 쥐 예방'},{i:'💊',n:'비타민 D3 2000IU',d:'면역 + 뼈 건강 + 회복'}];
+  if(S.goal==='bulk')return[{i:'🥤',n:'프로틴 파우더 (유청)',d:'운동 직후 + 취침 전 · 하루 1–2스쿱'},...base,{i:'🧪',n:'크레아틴 모노하이드레이트 5g/일',d:'근력·근비대 핵심'}];
+  if(S.goal==='cut')return[{i:'🥤',n:'프로틴 파우더',d:'식간 + 운동 후 · 포만감 유지'},...base,{i:'☕',n:'카페인 200mg',d:'운동 30분 전 · 지방 산화 촉진'},{i:'🐟',n:'오메가3 (EPA/DHA)',d:'항염 + 지방대사'}];
+  if(S.goal==='cardio')return[{i:'🥤',n:'프로틴 파우더',d:'러닝 후 회복'},...base,{i:'🧂',n:'전해질 탭',d:'장거리 러닝 시 필수'},{i:'⚡',n:'BCAA or EAA',d:'장거리 러닝 시 근손실 방지'}];
+  return[{i:'🥤',n:'프로틴 파우더',d:'운동 직후'},...base,{i:'🧪',n:'크레아틴 5g/일',d:'근력 향상 핵심'},{i:'🐟',n:'오메가3',d:'관절 + 항염'}];
+}
+
+R();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
